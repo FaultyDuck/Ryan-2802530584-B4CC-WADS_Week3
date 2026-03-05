@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getAuth } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-import { auth } from "firebase-admin";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -18,7 +18,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const createSession = async (idToken: string) => {
-    const res = await fetch("/api/session", {
+    const res = await fetch("/api/auth/firebase", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${idToken}`,
@@ -35,7 +35,7 @@ export default function LoginPage() {
       setLoading(true);
 
       const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(getAuth(), provider);
+      const result = await signInWithPopup(auth, provider);
       const idToken = await result.user.getIdToken();
 
       await createSession(idToken);
@@ -56,12 +56,12 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      const result = await signInWithEmailAndPassword(getAuth(), email, password);
+      const result = await signInWithEmailAndPassword(auth, email, password);
 
       const idToken = await result.user.getIdToken();
       await createSession(idToken);
 
-      toast.success("Login success");
+      toast.success("Login success 🎉");
 
       router.push("/dashboard");
       router.refresh();
@@ -124,6 +124,13 @@ export default function LoginPage() {
             {loading ? "Signing in..." : "Login with Email"}
           </Button>
         </CardContent>
+
+        <p className="text-center text-sm text-muted-foreground pt-2">
+        Don't have an account?{" "}
+        <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
+          Sign up
+        </Link>
+      </p>
       </Card>
     </div>
   );
